@@ -31,6 +31,13 @@ It shows which account needs follow-up, why it needs it, and a suggestion for wh
    - an **Excel** workbook with clean tables (`tblAccounts`, `tblPeople`, `tblSignals`) that Power BI can load directly (Get data → Excel), and
    - a **PowerPoint** deck: portfolio summary, the McDonald portfolio map, account health, accounts that need action, deep dives on the riskiest accounts with expert advice, and a 30-day plan.
 
+## Built-in advisor
+
+- **Portfolio analysis** on the home page: revenue at risk, revenue concentration, upcoming renewals, this week's priorities, the best growth opportunities and how to split your time.
+- **Diagnosis and action plan** on each account page: the main problem and the steps to fix it, likely objections and how to answer them, and a negotiation tip. The ready message follows the main problem.
+- **90-day growth plan** for each account, based on three optional fields: client type (government or private), current services and expected growth potential. These fields are also in the account form, the import and the Excel template.
+- **Export**: two new Excel sheets ("Analysis" and "Growth plan") with Power BI ready tables, and two new PowerPoint slides.
+
 ## Health score (0-100)
 
 | Part | Weight | What it measures |
