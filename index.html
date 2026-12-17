@@ -178,7 +178,7 @@ fName:"اسم الحساب",fContact:"اسم جهة التواصل",fSector:"ا�
 q1:"هل أنت على تواصل مباشر مع صاحب القرار؟",q2:"هل لديك داعم داخل جهة العميل؟",q3:"هل العميل راضٍ عن الخدمة؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
 more:"تفاصيل إضافية (اختياري)",fSla:"نسبة الالتزام بـ SLA",fPay:"متوسط أيام السداد",fGrowth:"النمو مقارنةً بالعام الماضي (%)",
 needName:"اكتب اسم الحساب.",confirmDel:"هل تريد حذف هذا الحساب؟",confirmClear:"هل تريد مسح جميع الحسابات المحفوظة في هذا المتصفح؟",
-exportT:"تصدير للعرض",exportS:"يُنزَّل ملفان: Excel بجداول مرتبة وجاهزة لـ Power BI، وعرض PowerPoint جاهز للتقديم.",yourName:"اسمك (يظهر في التقرير)",download:"تنزيل Excel و PowerPoint",exported:"تم تنزيل الملفين. تجدهما في مجلد التنزيلات.",nothing:"أضف حسابًا واحدًا على الأقل.",
+exportT:"تصدير للعرض",exportS:"يُنزَّل ملفان: Excel بجداول مرتبة وجاهزة لـ Power BI، وعرض PowerPoint جاهز للتقديم.",yourName:"اسمك (يظهر في التقرير)",download:"تنزيل Excel وPowerPoint",exported:"تم تنزيل الملفين. تجدهما في مجلد التنزيلات.",nothing:"أضف حسابًا واحدًا على الأقل.",
 pbi:"Power BI: افتح Power BI Desktop ← Get data ← Excel ← اختر الجداول (tbl...).",
 howT:"طريقة عمل الأداة",
 restored:"تم استرجاع النسخة.",badFile:"هذا الملف ليس نسخة احتياطية من Key Account Health Dashboard.",demoLoaded:"تم تحميل البيانات.",empty:"لا توجد حسابات.",
@@ -495,9 +495,10 @@ function growthPlan(a){
   return {q,extra:growthExtra(a),phases:[p1.slice(0,3),p2,p3]};
 }
 const prTag=pr=>`<span class="pill p-mut" style="font-size:.72rem">${esc(t('P_'+pr))}</span>`;
+function bn(a,s){s=esc(s);if(!a)return s;const ns=[...(a.people||[]).map(p=>p.name),a.contact].filter(x=>x&&/[A-Za-z]/.test(x)).map(x=>esc(String(x).trim())).filter(Boolean).sort((x,y)=>y.length-x.length);for(const n of ns)s=s.split(n).join('\u0000'+n+'\u0001');return s.replace(/\u0000\u0000/g,'\u0000').replace(/\u0001\u0001/g,'\u0001').split('\u0000').join('<bdi>').split('\u0001').join('</bdi>')}
 function advHTML(a){
   const st=planSteps(a),ob=objections(a),ng=negTip(a),gp=growthPlan(a);
-  const steps=st.length?`<ol class="list" style="padding:0;list-style:none">${st.map((x,i)=>`<li style="display:block;padding:10px 0;border-bottom:1px solid var(--line)"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><b>${i+1}. ${esc(scT(x.s,'t'))}</b>${prTag(x.s.pr)}</div><div class="small muted" style="margin:4px 0">${esc(scT(x.s,'d'))}</div><div>${AR()?'←':'→'} ${esc(scT(x.s,'a'))}</div><div class="small" style="margin-top:4px"><b>${t('advWho')}:</b> <bdi>${esc(x.s.who)}</bdi> · <b>${t('advDue')}:</b> ${fdate(x.due)}</div></li>`).join('')}</ol>`:`<p class="muted">${t('advNone')}</p>`;
+  const steps=st.length?`<ol class="list" style="padding:0;list-style:none">${st.map((x,i)=>`<li style="display:block;padding:10px 0;border-bottom:1px solid var(--line)"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><b>${i+1}. ${bn(a,scT(x.s,'t'))}</b>${prTag(x.s.pr)}</div><div class="small muted" style="margin:4px 0">${bn(a,scT(x.s,'d'))}</div><div>${AR()?'←':'→'} ${bn(a,scT(x.s,'a'))}</div><div class="small" style="margin-top:4px"><b>${t('advWho')}:</b> <bdi>${esc(x.s.who)}</bdi> · <b>${t('advDue')}:</b> ${fdate(x.due)}</div></li>`).join('')}</ol>`:`<p class="muted">${t('advNone')}</p>`;
   const obs=ob.map(k=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="small muted">${t('objSay')}:</div><div style="font-weight:600">«${esc(t('ob_'+k+'_q'))}»</div><div class="small muted" style="margin-top:4px">${t('objResp')}:</div><div>${esc(t('ob_'+k+'_r'))}</div></div>`).join('');
   const grow=gp.stream?`<p>${t('growStream')}</p>`:`<p class="small muted" style="margin-top:0">${esc(t('growS',{q:qName(gp.q),v:money(gp.extra)}))}</p><div class="grid g3">${gp.phases.map((ph,i)=>`<div style="background:var(--panel2);border-radius:12px;padding:14px"><div style="font-weight:700;margin-bottom:8px">${t('ph'+(i+1))}</div>${ph.map(s=>`<div style="margin-bottom:10px"><div>• ${esc(t(s[0],s[2]))}</div><div style="margin-top:3px">${prTag(s[1])}</div></div>`).join('')}</div>`).join('')}</div>`;
   return `<div class="card" style="margin-top:14px"><h2>${t('advT')}</h2><p class="small muted" style="margin-top:0">${t('advS')}</p>${steps}</div>
@@ -524,8 +525,8 @@ function paHTML(L){
   const risk=box(t('paRisk'),`<div style="font-size:1.4rem;font-weight:700;color:var(--bad)">${money(d.riskVal)}</div>${d.riskTop.length?`<div class="small" style="margin-top:6px">${t('paRiskFrom')}: ${d.riskTop.map(x=>`${lnk(x.a)} (<bdi dir="ltr">${x.p}%</bdi>)`).join(AR()?'، ':', ')}</div>`:''}`);
   const warn=d.top1>30||d.top3>60;
   const conc=box(t('paConc'),`<div class="small">${t('paTop1')}: <b><bdi dir="ltr">${d.top1}%</bdi></b>${d.top1a?' · '+lnk(d.top1a):''}</div><div class="small">${t('paTop3')}: <b><bdi dir="ltr">${d.top3}%</bdi></b></div><div class="small" style="margin-top:6px;color:var(--${warn?'bad':'good'})">${warn?t('paConcWarn'):t('paConcOk')}</div>`);
-  const ren=box(t('paRen'),d.ren.map(r=>`<div class="small" style="margin-bottom:4px"><b>${t('paRenIn',{d:DN(r.d)})}:</b> ${r.n?r.n+' · '+money(r.v):'-'}${r.risk?` · <span style="color:var(--bad)">${t('paRenRisk',{n:r.risk})}</span>`:''}</div>`).join(''));
-  const pri=box(t('paPri'),d.pri.length?`<ol style="margin:0;padding-inline-start:18px">${d.pri.map(p=>`<li class="small" style="margin-bottom:6px">${lnk(p.a)}: ${esc(scT(p.s,'t'))}<br><span class="muted">${AR()?'←':'→'} ${esc(scT(p.s,'a'))}</span></li>`).join('')}</ol>`:`<div class="small">${t('paPriNone')}</div>`);
+  const ren=box(t('paRen'),d.ren.map(r=>`<div class="small" style="margin-bottom:4px"><b>${t('paRenIn',{d:DN(r.d)})}:</b> ${r.n?r.n+' · '+money(r.v):(AR()?'لا توجد':'None')}${r.risk?` · <span style="color:var(--bad)">${t('paRenRisk',{n:r.risk})}</span>`:''}</div>`).join(''));
+  const pri=box(t('paPri'),d.pri.length?`<ol style="margin:0;padding-inline-start:18px">${d.pri.map(p=>`<li class="small" style="margin-bottom:6px">${lnk(p.a)}: ${bn(p.a,scT(p.s,'t'))}<br><span class="muted">${AR()?'←':'→'} ${bn(p.a,scT(p.s,'a'))}</span></li>`).join('')}</ol>`:`<div class="small">${t('paPriNone')}</div>`);
   const gr=box(t('paGrow'),d.grow.length?`${d.grow.map(g=>`<div class="small" style="margin-bottom:4px">${lnk(g.a)} · <bdi dir="ltr">+${money(g.x)}</bdi></div>`).join('')}<div class="small" style="margin-top:6px;font-weight:700">${t('paGrowTot',{v:money(d.grow.reduce((s,g)=>s+g.x,0))})}</div>`:`<div class="small">${t('paGrowNone')}</div>`);
   const tw=['strategic','star','status','streamline'].reduce((s,k)=>s+(d.qc[k]?GROW_TIME[k]:0),0)||1;
   const tm=box(t('paTime'),['strategic','star','status','streamline'].map(k=>`<div class="small" style="margin-bottom:4px"><span class="pill p-${QD[k].c}">${esc(qName(k))}</span> ${t('paTimeRow',{n:d.qc[k],p:d.qc[k]?Math.round(GROW_TIME[k]/tw*100):0})}</div>`).join(''));
@@ -576,7 +577,7 @@ function schedForm(a){
   s.title=s.title||(typeName(s.type)+': '+a.name);
   const I=(id,l,v,ty='text',ex='')=>`<div><label class="f" for="${id}">${l}</label><input id="${id}" type="${ty}" value="${esc(v)}" ${ex}></div>`;
   modal(`<h2>${t('schT')}</h2><p class="small muted">${t('schS')}</p>
-  <div class="action" style="margin-bottom:6px">→ ${esc(nextAction(a).title)}</div>
+  <div class="action" style="margin-bottom:6px">${AR()?'←':'→'} ${esc(nextAction(a).title)}</div>
   <div class="f2"><div><label class="f" for="sType">${t('schType')}</label><select id="sType"><option value="call" ${s.type==='call'?'selected':''}>${t('schCall')}</option><option value="meet" ${s.type==='meet'?'selected':''}>${t('schMeet')}</option></select></div>
   <div><label class="f" for="sDur">${t('schDur')}</label><select id="sDur">${[15,20,30,45,60].map(m=>`<option ${m===Number(s.dur)?'selected':''}>${m}</option>`).join('')}</select></div>
   ${I('sDate',t('schDate'),s.date,'date')}${I('sTime',t('schTime'),s.time,'time','step="900"')}</div>
@@ -726,10 +727,10 @@ function refreshGrid(){const g=document.getElementById('grid');if(!g)return;g.in
 function card(a){
   const h=health(a),du=until(a.renewal),r=reasons(a)[0];
   return `<div class="card acc ${band(h)}" data-a="open" data-id="${a.id}">
-    <div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="meta">${esc(a.sector||'')}${a.sector?' · ':''}${money(a.value)}</div></div>${scoreEl(h)}</div>
+    <div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="meta">${a.sector?'<bdi>'+esc(a.sector)+'</bdi> · ':''}<bdi>${money(a.value)}</bdi></div></div>${scoreEl(h)}</div>
     <div class="row" style="margin-top:8px"><span class="pill p-${band(h)}">${statusTxt(h)}</span><span class="pill p-${QD[quadrant(a)].c}">${esc(qName(quadrant(a)))}</span>${du!=null&&du>=0?`<span class="pill p-mut">${t('renewIn')} ${DN(du)}</span>`:''}</div>
     ${r?`<div class="why"><span style="color:var(--${r.k==='good'?'good':r.k==='warn'?'warn':'bad'})">●</span> ${esc(r.txt)}</div>`:''}
-    <div class="why muted">→ ${esc(nextAction(a).title)}</div>
+    <div class="why muted">${AR()?'←':'→'} ${esc(nextAction(a).title)}</div>
     ${a.next&&a.next.date&&apptDate(a.next)>=today0()?`<div class="why"><span class="pill p-good">📅 ${esc(typeName(a.next.type))}: ${esc(apptLabel(a.next))}</span></div>`:''}
   </div>`;
 }
@@ -739,12 +740,12 @@ function accView(a){
   const roleL={dm:'rDM',sup:'rSup',inf:'rInf',user:'rUser',block:'rBlock'};const sc={pos:'var(--good)',neu:'var(--warn)',neg:'var(--bad)'};
   const fl={eng:'fEng',rel:'fRel',conv:'fConv',sla:'fSla',pay:'fPay',growth:'fGrowth'};
   return `<div class="row between"><button class="btn ghost" data-a="home">${t('back')}</button><div class="row"><button class="btn sm" data-a="edit" data-id="${a.id}">${t('edit')}</button><button class="btn sm danger" data-a="del" data-id="${a.id}">${t('del')}</button></div></div>
-  <div class="row between" style="margin:10px 0 16px;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(a.name)}</h1><div class="muted small">${esc(a.sector||'')}${a.sector?' · ':''}${money(a.value)} · ${t('renewIn')} ${du!=null?DN(du):'-'} (${fdate(a.renewal)})${a.contact?' · '+esc(a.contact):''}</div></div>${scoreEl(h,true)}</div>
+  <div class="row between" style="margin:10px 0 16px;flex-wrap:nowrap"><div style="min-width:0"><h1>${esc(a.name)}</h1><div class="muted small">${a.sector?'<bdi>'+esc(a.sector)+'</bdi> · ':''}<bdi>${money(a.value)}</bdi> · <bdi>${t('renewIn')} ${du!=null?DN(du):'-'} (${fdate(a.renewal)})</bdi>${a.contact?' · <bdi>'+esc(a.contact)+'</bdi>':''}</div></div>${scoreEl(h,true)}</div>
   <div class="grid g3">
     <div class="card"><h2>${t('where')}</h2><span class="pill p-${band(h)}">${statusTxt(h)}</span><p style="margin:10px 0 0">${t('st_'+band(h))}</p>
-      <h2 style="margin-top:18px">${t('tm')}</h2><div class="tm"><div style="text-align:center">${scoreEl(h)}<div class="small muted">${t('today')}</div></div><span class="muted" style="font-size:1.4rem">${AR()?'←':'→'}</span><div style="text-align:center">${scoreEl(h90)}<div class="small muted">${t('in90')}</div></div><b style="color:var(--${h90<h?'bad':'good'})">${h90-h>0?'+':''}${h90-h}</b></div></div>
+      <h2 style="margin-top:18px">${t('tm')}</h2><div class="tm"><div style="text-align:center">${scoreEl(h)}<div class="small muted">${t('today')}</div></div><span class="muted" style="font-size:1.4rem">${AR()?'←':'→'}</span><div style="text-align:center">${scoreEl(h90)}<div class="small muted">${t('in90')}</div></div><b dir="ltr" style="unicode-bidi:isolate;color:var(--${h90<h?'bad':'good'})">${h90-h>0?'+':''}${h90-h}</b></div></div>
     <div class="card"><h2>${t('why')}</h2><ul class="list">${rs.slice(0,5).map(r=>`<li><span class="ic ${r.k}">${r.k==='good'?'✓':'!'}</span><span>${esc(r.txt)}</span></li>`).join('')||'<li class="muted">-</li>'}</ul></div>
-    <div class="card"><h2>${t('todo')}</h2><div class="action">→ ${esc(na.title)}</div>
+    <div class="card"><h2>${t('todo')}</h2><div class="action">${AR()?'←':'→'} ${esc(na.title)}</div>
       ${a.next&&a.next.date&&apptDate(a.next)>=today0()?`<div class="small" style="margin-top:8px"><b>${t('nextAppt')}:</b> ${esc(typeName(a.next.type))}${AR()?'، ':', '}${esc(apptLabel(a.next))}</div>`:''}
       <button class="btn pri" style="width:100%;margin-top:10px" data-a="sched" data-id="${a.id}">📅 ${t('schBtn')}</button><h2 style="margin-top:14px">${t('msgReady')}</h2><div class="msg" id="msgTxt">${esc(advMsg(a))}</div><div style="margin-top:8px"><button class="btn sm" data-a="copy">${t('copy')}</button></div></div>
   </div>
@@ -985,7 +986,7 @@ function buildPptx(){
     slides.push(s)});
   // weekly priorities and growth plan (automatic advisor)
   {const d=paData(DB.accounts);
-   {const {s,nid}=frame(t('paPri'),dstr);const paras=d.pri.length?d.pri.flatMap((x,i)=>[{text:(i+1)+'. '+x.a.name+': '+scT(x.s,'t'),size:16,bold:true},{text:'→ '+scT(x.s,'a')+'  ('+t('advWho')+': '+x.s.who+')',size:13,color:HEX.muted}]):[{text:t('paPriNone'),size:16}];
+   {const {s,nid}=frame(t('paPri'),dstr);const paras=d.pri.length?d.pri.flatMap((x,i)=>[{text:(i+1)+'. '+x.a.name+': '+scT(x.s,'t'),size:16,bold:true},{text:(AR()?'← ':'→ ')+scT(x.s,'a')+'  ('+t('advWho')+': '+x.s.who+')',size:13,color:HEX.muted}]):[{text:t('paPriNone'),size:16}];
     s.push(shape(nid(),0.6,1.6,SW-1.2,SH-2.3,{paras}));slides.push(s)}
    {const tot=d.grow.reduce((a,g)=>a+g.x,0);const {s,nid}=frame(t('paGrow'),d.grow.length?t('paGrowTot',{v:money(tot)}):t('paGrowNone'));
     const n=Math.max(1,d.grow.length),gap=0.3,w=(SW-1.2-gap*(n-1))/n;
